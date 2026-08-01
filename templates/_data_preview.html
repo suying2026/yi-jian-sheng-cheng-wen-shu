@@ -1,0 +1,70 @@
+<!-- 数据预览：映射后的键值对 -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-eye"></i> 智能数据映射预览</h5>
+        <button type="button" id="refreshPreview" class="btn btn-sm btn-outline-primary" onclick="refreshPreview()">
+            <i class="bi bi-arrow-clockwise"></i> 刷新
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            以下是系统根据当事人信息和案件信息自动生成的变量映射表。
+            生成文书时，系统会用这些值替换模板中的 <code>{{ "{{变量名}}" }}</code>。
+            <strong>值为空或含「未匹配」的变量，请检查模板变量命名是否正确。</strong>
+        </div>
+
+        {% if data_preview %}
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:35%">变量名</th>
+                        <th style="width:55%">映射值</th>
+                        <th style="width:10%">状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, value in data_preview|dictsort %}
+                    {% set is_str = value is string %}
+                    {% set is_unmatched = is_str and value.startswith('【') %}
+                    <tr class="{{ 'table-danger' if is_unmatched else 'table-success' if value else '' }}">
+                        <td><code>{{ key }}</code></td>
+                        <td>
+                            {% if value %}
+                                {% if is_unmatched %}
+                                <span class="text-danger">{{ value }}</span>
+                                {% elif is_str %}
+                                {{ value }}
+                                {% else %}
+                                <span class="text-muted small">{{ value | tojson }}</span>
+                                {% endif %}
+                            {% else %}
+                            <span class="text-muted fst-italic">（空）</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not value %}
+                            <span class="badge bg-secondary">空</span>
+                            {% elif is_unmatched %}
+                            <span class="badge bg-danger">未匹配</span>
+                            {% else %}
+                            <span class="badge bg-success">✓</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-hourglass-split display-6"></i>
+            <p class="mt-2">暂无预览数据，请先保存案件信息</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="location.reload()">
+                刷新页面
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>

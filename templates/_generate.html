@@ -1,0 +1,324 @@
+<!-- 生成文书 -->
+<div class="card generate-card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-file-earmark-arrow-down"></i> 生成文书</h5>
+    </div>
+    <div class="card-body">
+        <form id="generate-form" action="{{ url_for('generate_documents', case_id=case.id) }}" method="post">
+
+            <!-- 步骤一：选择模板 -->
+            <div id="generate-step-select">
+                <h6 class="section-title">选择要生成的模板</h6>
+                {% if templates %}
+                <div class="row row-cols-1 row-cols-md-2 g-3 generate-template-check">
+                    {% for t in templates %}
+                    <div class="col">
+                        <div class="form-check template-check">
+                            <input class="form-check-input" type="checkbox" name="template_ids" value="{{ t.id }}"
+                                   id="genTpl{{ t.id }}"
+                                   {{ 'checked' if t.id in (case.template_ids or []) }}>
+                            <label class="form-check-label d-block" for="genTpl{{ t.id }}">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <strong><i class="bi bi-file-earmark-word text-primary me-1"></i>{{ t.filename }}</strong>
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    {% if t.placeholder_count %}
+                                    <small class="text-muted">{{ t.placeholder_count }} 个占位符</small>
+                                    {% endif %}
+                                    <span class="badge bg-light text-dark border">{{ {'per_case':'整案一份','per_client':'按委托人分份'}.get(t.mode, t.mode) }}</span>
+                                    <span class="badge bg-light text-dark border">{{ {'all':'全部','individual':'仅自然人','company':'仅公司'}.get(t.party_type, t.party_type) }}</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    还没有模板！<a href="{{ url_for('list_templates') }}">先去上传模板</a>
+                </div>
+                {% endif %}
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="button" id="btn-preview" class="btn btn-primary btn-lg" {{ 'disabled' if not templates }}>
+                        <i class="bi bi-eye"></i> 预览生成清单
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步骤二：确认预览 -->
+            <div id="generate-step-preview" class="d-none">
+                <h6 class="section-title">生成清单确认</h6>
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-info-circle"></i>
+                    请核对即将生成的文件与缺失字段，确认无误后再生成。
+                </p>
+                <div id="preview-list" class="preview-list"></div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-file-earmark-check"></i> 确认生成
+                    </button>
+                    <button type="submit" class="btn btn-warning btn-lg" id="btn-force-generate">
+                        <i class="bi bi-exclamation-triangle"></i> 忽略缺失，继续生成
+                    </button>
+                    <button type="button" id="btn-back-edit" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-arrow-left"></i> 返回修改
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <hr class="my-5">
+
+        <h6 class="section-title">已生成的文书</h6>
+        {% set ns = namespace(found=false) %}
+        {% for fname in output_files %}
+            {% if case.name in fname %}
+                {% set ns.found = true %}
+                <div class="list-group list-group-flush generated-files">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-file-earmark-word text-success me-2"></i>{{ fname }}
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-primary btn-preview-docx" data-filename="{{ fname }}">
+                                <i class="bi bi-eye"></i> 预览
+                            </button>
+                            <a href="{{ url_for('download_file', filename=fname) }}" class="btn btn-outline-success">
+                                <i class="bi bi-download"></i> 下载
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+        {% if not ns.found %}
+        <p class="text-muted text-center py-4">尚未生成任何文书</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- DOCX 预览弹窗 -->
+<div class="modal fade" id="docxPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="docxPreviewTitle">文书预览</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body" id="docxPreviewBody">
+                <div class="text-center py-5 text-muted">
+                    <div class="spinner-border" role="status"></div>
+                    <p class="mt-2">正在加载预览…</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭预览</button>
+                <a href="#" id="docxPreviewDownload" class="btn btn-success" target="_blank">
+                    <i class="bi bi-download"></i> 下载文件
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const generateData = {
+        caseName: {{ case.name | tojson }},
+        mySide: {{ case.my_side | tojson }},
+        templates: [
+            {% for t in templates %}
+            {
+                id: {{ t.id | tojson }},
+                filename: {{ t.filename | tojson }},
+                mode: {{ t.mode | tojson }},
+                partyType: {{ t.party_type | tojson }},
+                placeholders: {{ (t.placeholders or []) | tojson }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ],
+        parties: [
+            {% for p in case.parties %}
+            {
+                role: {{ p.role.value | tojson }},
+                type: {{ p.type.value | tojson }},
+                name: {{ p.get_name() | tojson }},
+                isIndividual: {{ p.is_individual() | tojson }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ],
+        dataPreview: {{ data_preview | default({}) | tojson }}
+    };
+
+    const form = document.getElementById('generate-form');
+    const stepSelect = document.getElementById('generate-step-select');
+    const stepPreview = document.getElementById('generate-step-preview');
+    const previewList = document.getElementById('preview-list');
+    const btnPreview = document.getElementById('btn-preview');
+    const btnBack = document.getElementById('btn-back-edit');
+
+    function getSelectedTemplates() {
+        const checked = form.querySelectorAll('input[name="template_ids"]:checked');
+        return Array.from(checked).map(cb => generateData.templates.find(t => t.id === cb.value)).filter(Boolean);
+    }
+
+    function getMyParties() {
+        const side = generateData.mySide;
+        if (side === '被告') return generateData.parties.filter(p => p.role === '被告');
+        if (side === '双方') return generateData.parties;
+        return generateData.parties.filter(p => p.role === '原告');
+    }
+
+    function filterByPartyType(parties, partyType) {
+        if (!partyType || partyType === 'all') return parties;
+        if (partyType === 'individual') return parties.filter(p => p.type === '自然人');
+        if (partyType === 'company') return parties.filter(p => p.type === '公司/组织');
+        return parties;
+    }
+
+    function baseName(filename) {
+        return filename.replace(/\.docx$/i, '');
+    }
+
+    function isMissing(value) {
+        if (value === null || value === undefined) return true;
+        if (typeof value === 'string') {
+            return value.trim() === '' || value.startsWith('【未匹配');
+        }
+        return false;
+    }
+
+    function buildPreviewItems() {
+        const items = [];
+        const selected = getSelectedTemplates();
+        const myParties = getMyParties();
+
+        selected.forEach(t => {
+            if (t.mode === 'per_client') {
+                const matched = filterByPartyType(myParties, t.partyType);
+                if (matched.length === 0) {
+                    items.push({
+                        filename: generateData.caseName + '-' + baseName(t.filename) + '.docx',
+                        templateName: t.filename,
+                        clientName: null,
+                        modeLabel: '按委托人',
+                        missing: [],
+                        noClient: true
+                    });
+                } else {
+                    matched.forEach(p => {
+                        items.push({
+                            filename: generateData.caseName + '-' + p.name + '-' + baseName(t.filename) + '.docx',
+                            templateName: t.filename,
+                            clientName: p.name,
+                            modeLabel: '按委托人',
+                            missing: (t.placeholders || []).filter(ph => isMissing(generateData.dataPreview[ph])),
+                            noClient: false
+                        });
+                    });
+                }
+            } else {
+                items.push({
+                    filename: generateData.caseName + '-' + baseName(t.filename) + '.docx',
+                    templateName: t.filename,
+                    clientName: null,
+                    modeLabel: '整案',
+                    missing: (t.placeholders || []).filter(ph => isMissing(generateData.dataPreview[ph])),
+                    noClient: false
+                });
+            }
+        });
+
+        return items;
+    }
+
+    function renderPreview() {
+        const items = buildPreviewItems();
+        if (items.length === 0) {
+            previewList.innerHTML = '<div class="alert alert-warning">请先选择要生成的模板。</div>';
+            return;
+        }
+
+        previewList.innerHTML = items.map(item => {
+            const clientLine = item.clientName
+                ? '<span class="preview-meta-client">委托人：' + escapeHtml(item.clientName) + '</span>'
+                : '';
+
+            let statusHtml;
+            if (item.noClient) {
+                statusHtml = '<div class="preview-status text-danger"><i class="bi bi-exclamation-triangle-fill"></i> 无适用当事人</div>';
+            } else if (item.missing.length > 0) {
+                const badges = item.missing.map(ph =>
+                    '<span class="badge missing-badge">' + escapeHtml(ph) + '</span>'
+                ).join('');
+                statusHtml = '<div class="preview-status"><span class="text-danger"><i class="bi bi-exclamation-circle-fill"></i> 缺失/未匹配字段：</span><div class="missing-fields">' + badges + '</div></div>';
+            } else {
+                statusHtml = '<div class="preview-status text-success"><i class="bi bi-check-circle-fill"></i> 数据完整</div>';
+            }
+
+            return '' +
+                '<div class="preview-item">' +
+                    '<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">' +
+                        '<div>' +
+                            '<div class="preview-filename">' + escapeHtml(item.filename) + '</div>' +
+                            '<div class="preview-meta">' + escapeHtml(item.templateName) + clientLine + '</div>' +
+                        '</div>' +
+                        '<span class="badge bg-light text-dark border">' + item.modeLabel + '</span>' +
+                    '</div>' +
+                    statusHtml +
+                '</div>';
+        }).join('');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    if (btnPreview) {
+        btnPreview.addEventListener('click', function () {
+            const selected = getSelectedTemplates();
+            if (selected.length === 0) {
+                alert('请先选择至少一个模板。');
+                return;
+            }
+            renderPreview();
+            stepSelect.classList.add('d-none');
+            stepPreview.classList.remove('d-none');
+        });
+    }
+
+    if (btnBack) {
+        btnBack.addEventListener('click', function () {
+            stepPreview.classList.add('d-none');
+            stepSelect.classList.remove('d-none');
+        });
+    }
+
+    form.addEventListener('submit', function (e) {
+        if (stepPreview.classList.contains('d-none')) {
+            e.preventDefault();
+            alert('请先点击「预览生成清单」核对后再生成。');
+            return;
+        }
+
+        // 「忽略缺失，继续生成」直接提交
+        const submitter = e.submitter;
+        if (submitter && submitter.id === 'btn-force-generate') {
+            return;
+        }
+
+        // 「确认生成」时如有缺失字段再提示一次
+        const items = buildPreviewItems();
+        const hasMissing = items.some(item => item.missing.length > 0 || item.noClient);
+        if (hasMissing) {
+            if (!confirm('检测到部分文件存在缺失字段或无适用当事人，是否继续生成？\n\n选择“取消”可返回修改；选择“忽略缺失，继续生成”按钮可跳过此提示。')) {
+                e.preventDefault();
+            }
+        }
+    });
+})();
+</script>

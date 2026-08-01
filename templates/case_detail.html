@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+{% block title %}{{ case.name }} — 案件详情{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary me-2">
+            <i class="bi bi-arrow-left"></i> 返回
+        </a>
+        <h3 class="d-inline"><i class="bi bi-briefcase"></i> {{ case.name or '未命名案件' }}</h3>
+        <span class="badge bg-secondary ms-2">{{ case.created_at }}</span>
+    </div>
+    <div>
+        <form action="{{ url_for('delete_case_route', case_id=case.id) }}" method="post" class="d-inline"
+              onsubmit="return confirm('确定删除此案件？')">
+            <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash"></i> 删除
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- 分页标签 -->
+<ul class="nav nav-tabs mb-4" id="caseTabs" role="tablist">
+    <li class="nav-item"><button class="nav-link active" id="parties-tab" data-bs-toggle="tab" data-bs-target="#parties"><i class="bi bi-people"></i> 当事人</button></li>
+    <li class="nav-item"><button class="nav-link" id="info-tab" data-bs-toggle="tab" data-bs-target="#info"><i class="bi bi-info-circle"></i> 案件/律师/费用</button></li>
+    <li class="nav-item"><button class="nav-link" id="preview-tab" data-bs-toggle="tab" data-bs-target="#preview"><i class="bi bi-eye"></i> 数据预览</button></li>
+    <li class="nav-item"><button class="nav-link" id="generate-tab" data-bs-toggle="tab" data-bs-target="#generate"><i class="bi bi-file-earmark-arrow-down"></i> 生成文书</button></li>
+</ul>
+
+<div class="tab-content">
+    <!-- 当事人 Tab -->
+    <div class="tab-pane fade show active" id="parties">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-people"></i> 当事人信息</h5>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="addParty('plaintiff')"><i class="bi bi-person-plus"></i> 添加原告</button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" onclick="addParty('defendant')"><i class="bi bi-person-plus"></i> 添加被告</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <form id="parties-form" action="{{ url_for('save_case', case_id=case.id) }}" method="post">
+                    <div id="partiesContainer" class="mb-3"></div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> 保存当事人</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 案件信息 Tab -->
+    <div class="tab-pane fade" id="info">
+        {% include "_case_info_edit.html" %}
+    </div>
+
+    <!-- 数据预览 Tab -->
+    <div class="tab-pane fade" id="preview">
+        {% include "_data_preview.html" %}
+    </div>
+
+    <!-- 生成 Tab -->
+    <div class="tab-pane fade" id="generate">
+        {% include "_generate.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+// ─── 当事人数据管理 ───────────────────────────────────────────────
+const parties = [];
+let partyIdCounter = 0;
+
+const PARTY_FIELDS = {
+    individual: [
+        { key: 'name', label: '姓名', type: 'text', required: true },
+        { key: 'gender', label: '性别', type: 'select', options: ['', '男', '女'] },
+        { key: 'id_number', label: '身份证号码', type: 'text' },
+        { key: 'dob', label: '出生日期', type: 'text', placeholder: '如：1990年1月1日' },
+        { key: 'ethnicity', label: '民族', type: 'text', placeholder: '如：汉族' },
+        { key: 'address', label: '住址', type: 'text' },
+        { key: 'phone', label: '联系电话', type: 'text' },
+        { key: 'zip_code', label: '邮编', type: 'text' },
+    ],
+    company: [
+        { key: 'company_name', label: '公司全称', type: 'text', required: true },
+        { key: 'credit_code', label: '统一社会信用代码', type: 'text' },
+        { key: 'legal_rep_name', label: '法定代表人姓名', type: 'text', required: true },
+        { key: 'legal_rep_id', label: '法定代表人身份证号', type: 'text' },
+        { key: 'legal_rep_title', label: '法定代表人职务', type: 'text', placeholder: '法定代表人' },
+        { key: 'registered_address', label: '注册地址', type: 'text' },
+        { key: 'office_address', label: '办公地址', type: 'text' },
+        { key: 'phone', label: '联系电话', type: 'text' },
+        { key: 'zip_code', label: '邮编', type: 'text' },
+    ]
+};
+
+// ─── 初始化当事人数据（从服务器端传入） ──────────────────────────
+const INITIAL_PARTIES = [
+    {% for p in case.parties %}
+    {
+        role: '{{ "plaintiff" if p.role.value == "原告" else "defendant" }}',
+        type: '{{ "individual" if p.type.value == "自然人" else "company" }}',
+        index: {{ p.index }},
+        data: {
+            {% if p.type.value == "自然人" %}
+            name: {{ p.individual.name | tojson }},
+            gender: {{ p.individual.gender | tojson }},
+            id_number: {{ p.individual.id_number | tojson }},
+            dob: {{ p.individual.dob | tojson }},
+            ethnicity: {{ p.individual.ethnicity | tojson }},
+            address: {{ p.individual.address | tojson }},
+            phone: {{ p.individual.phone | tojson }},
+            zip_code: {{ p.individual.zip_code | tojson }}
+            {% else %}
+            company_name: {{ p.company.company_name | tojson }},
+            credit_code: {{ p.company.credit_code | tojson }},
+            legal_rep_name: {{ p.company.legal_rep_name | tojson }},
+            legal_rep_id: {{ p.company.legal_rep_id | tojson }},
+            legal_rep_title: {{ p.company.legal_rep_title | tojson }},
+            registered_address: {{ p.company.registered_address | tojson }},
+            office_address: {{ p.company.office_address | tojson }},
+            phone: {{ p.company.phone | tojson }},
+            zip_code: {{ p.company.zip_code | tojson }}
+            {% endif %}
+        }
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+function addParty(role) {
+    const id = ++partyIdCounter;
+    const roleLabel = role === 'plaintiff' ? '原告' : '被告';
+    const party = { id, role, roleLabel, type: 'individual', index: 1, data: {} };
+    parties.push(party);
+    reindexParties();
+    renderParties();
+}
+
+function removeParty(id) {
+    const idx = parties.findIndex(p => p.id === id);
+    if (idx >= 0) {
+        parties.splice(idx, 1);
+        reindexParties();
+        renderParties();
+    }
+}
+
+function reindexParties() {
+    const counts = { plaintiff: 0, defendant: 0 };
+    parties.forEach(p => {
+        counts[p.role]++;
+        p.index = counts[p.role];
+    });
+}
+
+function togglePartyType(id) {
+    const party = parties.find(p => p.id === id);
+    if (party) {
+        party.type = party.type === 'individual' ? 'company' : 'individual';
+        party.data = {};
+        renderParties();
+    }
+}
+
+function renderParties() {
+    const container = document.getElementById('partiesContainer');
+    if (!container) return;
+    if (parties.length === 0) {
+        container.innerHTML = '<div class="text-center py-4 text-muted"><i class="bi bi-person-plus display-6"></i><p class="mt-2">点击上方按钮添加原告或被告</p></div>';
+        return;
+    }
+
+    let html = '';
+    const plaintiffs = parties.filter(p => p.role === 'plaintiff');
+    const defendants = parties.filter(p => p.role === 'defendant');
+
+    if (plaintiffs.length) {
+        html += '<h6 class="text-danger mb-3"><i class="bi bi-person-fill"></i> 原告</h6>';
+        html += plaintiffs.map(p => renderPartyCard(p)).join('');
+    }
+    if (defendants.length) {
+        html += '<h6 class="text-warning mt-3 mb-3"><i class="bi bi-person-fill"></i> 被告</h6>';
+        html += defendants.map(p => renderPartyCard(p)).join('');
+    }
+
+    container.innerHTML = html;
+}
+
+function renderPartyCard(party) {
+    const isIndividual = party.type === 'individual';
+    const fields = isIndividual ? PARTY_FIELDS.individual : PARTY_FIELDS.company;
+    const typeLabel = isIndividual ? '自然人' : '公司/组织';
+
+    let fieldsHtml = fields.map(f => {
+        const val = party.data[f.key] || '';
+        const required = f.required ? 'required' : '';
+        const ph = f.placeholder || '请输入' + f.label;
+        let input;
+        if (f.type === 'select') {
+            const opts = f.options.map(o =>
+                `<option value="${o}" ${val === o ? 'selected' : ''}>${o || '请选择'}</option>`
+            ).join('');
+            input = `<select class="form-select form-select-sm" data-party="${party.id}" data-field="${f.key}" ${required}>${opts}</select>`;
+        } else {
+            input = `<input type="${f.type}" class="form-control form-control-sm" value="${val.replace(/"/g, '&quot;')}" placeholder="${ph}" data-party="${party.id}" data-field="${f.key}" ${required}>`;
+        }
+        return `<div class="col-md-4"><label class="form-label small">${f.label}${f.required ? ' <span class="text-danger">*</span>' : ''}</label>${input}</div>`;
+    }).join('');
+
+    const borderColor = party.role === 'plaintiff' ? 'danger' : 'warning';
+    return `<div class="card mb-3 border-${borderColor} party-card">
+        <div class="card-header py-2 d-flex justify-content-between align-items-center bg-light">
+            <div>
+                <strong>${party.roleLabel}${party.index > 1 ? party.index : ''}</strong>
+                <span class="badge ${isIndividual ? 'bg-info' : 'bg-success'} ms-2">${typeLabel}</span>
+            </div>
+            <div>
+                <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick="togglePartyType(${party.id})">
+                    <i class="bi bi-arrow-repeat"></i> 切换为${isIndividual ? '公司' : '自然人'}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeParty(${party.id})">
+                    <i class="bi bi-x"></i> 移除
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row g-2">${fieldsHtml}</div>
+        </div>
+    </div>`;
+}
+
+// ─── 表单交互 ─────────────────────────────────────────────────────
+$(document).on('change input', '[data-party]', function() {
+    const id = parseInt($(this).data('party'));
+    const field = $(this).data('field');
+    const val = $(this).val();
+    const party = parties.find(p => p.id === id);
+    if (party) party.data[field] = val;
+});
+
+function serializeParties() {
+    return parties.map(p => {
+        const isIndividual = p.type === 'individual';
+        const base = {
+            role: p.role === 'plaintiff' ? '原告' : '被告',
+            type: isIndividual ? '自然人' : '公司/组织',
+            index: p.index || 1,
+        };
+        if (!isIndividual && p.data.company_name) base.name = p.data.company_name;
+        Object.assign(base, p.data);
+        return base;
+    });
+}
+
+$('#parties-form, #info-form').on('submit', function() {
+    $('<input>').attr({ type: 'hidden', name: 'parties_json', value: JSON.stringify(serializeParties()) }).appendTo(this);
+});
+
+// ─── 数据预览刷新 ─────────────────────────────────────────────────
+document.querySelectorAll('[data-bs-toggle="tab"]').forEach(el => {
+    el.addEventListener('shown.bs.tab', function(e) {
+        if (e.target.id === 'preview-tab') location.reload();
+    });
+});
+
+// ─── 初始化 ───────────────────────────────────────────────────────
+$(document).ready(function() {
+    if (INITIAL_PARTIES.length > 0) {
+        INITIAL_PARTIES.forEach(p => {
+            const id = ++partyIdCounter;
+            parties.push({ id, ...p });
+        });
+        reindexParties();
+        renderParties();
+    } else {
+        addParty('plaintiff');
+        addParty('defendant');
+    }
+});
+
+// ─── 已生成文书预览 ──────────────────────────────────────────────
+(function () {
+    const previewModalEl = document.getElementById('docxPreviewModal');
+    if (!previewModalEl || typeof bootstrap === 'undefined') return;
+    const previewModal = new bootstrap.Modal(previewModalEl);
+    const previewTitle = document.getElementById('docxPreviewTitle');
+    const previewBody = document.getElementById('docxPreviewBody');
+    const previewDownload = document.getElementById('docxPreviewDownload');
+
+    document.querySelectorAll('.btn-preview-docx').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const filename = this.dataset.filename;
+            previewTitle.textContent = '文书预览：' + filename;
+            previewBody.innerHTML = '<div class="text-center py-5 text-muted"><div class="spinner-border" role="status"></div><p class="mt-2">正在加载预览…</p></div>';
+            previewDownload.href = '/download/' + encodeURIComponent(filename);
+            previewModal.show();
+
+            fetch('/preview-docx/' + encodeURIComponent(filename))
+                .then(res => {
+                    if (!res.ok) throw new Error('预览加载失败：' + res.status);
+                    return res.text();
+                })
+                .then(html => {
+                    previewBody.innerHTML = html;
+                })
+                .catch(err => {
+                    previewBody.innerHTML = '<div class="alert alert-danger">' + err.message + '</div>';
+                });
+        });
+    });
+})();
+</script>
+{% endblock %}

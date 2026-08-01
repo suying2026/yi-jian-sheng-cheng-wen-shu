@@ -1,0 +1,357 @@
+/* 一键生成文书 — 自定义样式 */
+
+body {
+    background-color: #f8f9fa;
+}
+
+.card {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* 统计卡片 */
+.display-4 {
+    font-weight: 600;
+}
+
+/* 模板选择卡片 */
+.template-check .form-check-input {
+    display: none;
+}
+
+.template-check .form-check-label {
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-color: #dee2e6 !important;
+}
+
+.template-check .form-check-input:checked + .form-check-label {
+    border-color: #0d6efd !important;
+    background-color: #f0f7ff;
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.15);
+}
+
+.template-check .form-check-label:hover {
+    border-color: #adb5bd !important;
+    background-color: #f8f9fa;
+}
+
+/* 当事人卡片 */
+.party-card {
+    transition: box-shadow 0.15s ease;
+}
+
+.party-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 占位符标签 */
+.badge {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85em;
+}
+
+/* 数据预览表格 */
+.table-sm code {
+    font-size: 0.9em;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+/* 导航标签 */
+.nav-tabs .nav-link {
+    color: #495057;
+}
+
+.nav-tabs .nav-link.active {
+    font-weight: 600;
+}
+
+/* 加载过渡 */
+.tab-pane {
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* 表单小标签 */
+.form-label {
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+/* 卡片头部 */
+.card-header h5,
+.card-header h6 {
+    font-size: 1rem;
+}
+
+/* 按钮间距 */
+.btn-group-vertical .btn + .btn {
+    margin-top: 0;
+}
+
+/* ───────────────────────────────────────────────────────────────
+   首页工作台重设计
+   ─────────────────────────────────────────────────────────────── */
+
+body {
+    background-color: #f4f6f8;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+    font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+}
+
+.dashboard-hero {
+    padding: 2rem 0 3rem;
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1a365d;
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.02em;
+}
+
+.dashboard-subtitle {
+    font-size: 1.1rem;
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.75rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1a365d;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.stat-label {
+    color: #64748b;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.recent-cases {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    background: #fff;
+}
+
+.recent-cases .card-header {
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1.25rem 1.5rem;
+    border-radius: 12px 12px 0 0;
+}
+
+.recent-cases .card-header h5 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.case-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.case-list-item {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.15s ease;
+}
+
+.case-list-item:last-child {
+    border-bottom: none;
+    border-radius: 0 0 12px 12px;
+}
+
+.case-list-item:hover {
+    background-color: #f8fafc;
+}
+
+.case-name {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 1.05rem;
+    margin-bottom: 0.25rem;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.case-meta {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.case-badge {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 500;
+    padding: 0.35em 0.9em;
+    border-radius: 999px;
+    font-size: 0.85rem;
+}
+
+.empty-state {
+    padding: 3.5rem;
+    text-align: center;
+    color: #94a3b8;
+    background: #fff;
+    border-radius: 0 0 12px 12px;
+}
+
+.empty-state i {
+    color: #cbd5e1;
+}
+
+/* ───────────────────────────────────────────────────────────────
+   生成文书页
+   ─────────────────────────────────────────────────────────────── */
+
+.generate-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    background: #fff;
+}
+
+.generate-card .card-header {
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 12px 12px 0 0;
+    padding: 1.25rem 1.5rem;
+}
+
+.generate-card .card-header h5 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.generate-template-check .template-check .form-check-label {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px;
+    background: #fff;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.generate-template-check .template-check .form-check-input:checked + .form-check-label {
+    border-color: #1a365d !important;
+    background-color: #f0f5ff;
+    box-shadow: 0 0 0 2px rgba(26, 54, 93, 0.12);
+}
+
+.generate-template-check .template-check .form-check-label:hover {
+    border-color: #cbd5e1 !important;
+    background-color: #f8fafc;
+}
+
+.preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.preview-item {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.25rem;
+}
+
+.preview-filename {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 1.05rem;
+    margin-bottom: 0.25rem;
+}
+
+.preview-meta {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.preview-meta-client {
+    margin-left: 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 1px solid #e2e8f0;
+}
+
+.preview-status {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.missing-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.missing-badge {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    font-weight: 500;
+    padding: 0.35em 0.7em;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.generated-files .list-group-item {
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+    padding: 1rem 0;
+}
+
+.generated-files .list-group-item:first-child {
+    border-top: none;
+}

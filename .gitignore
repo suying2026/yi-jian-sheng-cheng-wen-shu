@@ -1,0 +1,32 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.Python
+
+# Virtual environments
+.env
+.venv
+venv/
+ENV/
+
+# Generated outputs
+user_data/output/
+
+# User data and templates (privacy)
+user_data/templates/
+user_data/cases.json
+user_data/templates_index.json
+模板/
+sample/*.docx
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

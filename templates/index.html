@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}首页 — 一键生成文书{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-hero">
+    <div class="row align-items-center gy-4">
+        <div class="col-lg-8">
+            <h1 class="dashboard-title">律师文书工作台</h1>
+            <p class="dashboard-subtitle">管理案件与模板，一键生成专业委托文书</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a href="{{ url_for('new_case') }}" class="btn btn-primary btn-lg me-2 mb-2 mb-lg-0">
+                <i class="bi bi-plus-lg"></i> 新建案件
+            </a>
+            <a href="{{ url_for('list_templates') }}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-files"></i> 管理模板
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-number">{{ cases|length }}</div>
+            <div class="stat-label">案件总数</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-number">{{ templates|length }}</div>
+            <div class="stat-label">文档模板</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-number">{{ output_files|length }}</div>
+            <div class="stat-label">已生成文书</div>
+        </div>
+    </div>
+</div>
+
+<div class="card recent-cases">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">最近案件</h5>
+        <a href="{{ url_for('new_case') }}" class="btn btn-sm btn-primary">新建案件</a>
+    </div>
+    <div class="card-body p-0">
+        {% if cases %}
+        <div class="case-list">
+            {% for case in cases[:10] %}
+            <a href="{{ url_for('case_detail', case_id=case.id) }}" class="case-list-item">
+                <div>
+                    <div class="case-name">{{ case.name or '未命名案件' }}</div>
+                    <div class="case-meta">
+                        {% set plaintiffs = case.get_parties_by_role('原告') %}
+                        {% set defendants = case.get_parties_by_role('被告') %}
+                        {% if plaintiffs %}{{ plaintiffs|length }}原告 {% endif %}
+                        {% if defendants %}{{ defendants|length }}被告 {% endif %}
+                        · 创建于 {{ case.created_at }}
+                    </div>
+                </div>
+                <span class="case-badge">{{ case.template_ids|length }} 个模板</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-briefcase display-4"></i>
+            <p class="mt-3">暂无案件，点击「新建案件」开始</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

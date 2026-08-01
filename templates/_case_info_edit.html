@@ -1,0 +1,214 @@
+<!-- 案件/律师/费用信息编辑 -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-pencil"></i> 编辑案件信息</h5>
+    </div>
+    <div class="card-body">
+        <form id="info-form" action="{{ url_for('save_case', case_id=case.id) }}" method="post">
+            <h6 class="text-primary mt-3">案件信息</h6>
+            <div class="row g-3 mb-3">
+                <div class="col-md-8">
+                    <label class="form-label">案件名称</label>
+                    <input type="text" name="name" class="form-control" value="{{ case.name or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">我方代理方 <span class="text-danger">*</span></label>
+                    <select name="my_side" class="form-select" required>
+                        {% for opt in ['原告', '被告', '双方'] %}
+                        <option value="{{ opt }}" {{ 'selected' if case.my_side == opt }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text small">系统据此把"委托人/甲方"对应到正确当事人</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">案由</label>
+                    <input type="text" name="cause_of_action" class="form-control" value="{{ case.cause_of_action or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">标的额（元）</label>
+                    <input type="text" name="claim_amount" class="form-control" value="{{ case.claim_amount or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">代理程序</label>
+                    <select name="procedure" class="form-select">
+                        {% for opt in ['', '一审', '二审', '再审', '执行', '仲裁', '其他'] %}
+                        <option value="{{ opt }}" {{ 'selected' if case.procedure == opt }}>{{ opt or '请选择' }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">法院/仲裁委</label>
+                    <input type="text" name="court" class="form-control" value="{{ case.court or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">案号</label>
+                    <input type="text" name="case_number" class="form-control" value="{{ case.case_number or '' }}">
+                </div>
+            </div>
+
+            <h6 class="text-primary mt-4">律师/律所信息</h6>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">律所名称</label>
+                    <input type="text" name="firm_name" class="form-control" value="{{ case.firm_name or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律所地址</label>
+                    <input type="text" name="firm_address" class="form-control" value="{{ case.firm_address or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律所电话</label>
+                    <input type="text" name="firm_phone" class="form-control" value="{{ case.firm_phone or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">承办律师1</label>
+                    <input type="text" name="lawyer1_name" class="form-control" value="{{ case.lawyer1_name or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师1电话</label>
+                    <input type="text" name="lawyer1_phone" class="form-control" value="{{ case.lawyer1_phone or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师1职务</label>
+                    <input type="text" name="lawyer1_title" class="form-control" value="{{ case.lawyer1_title or '律师' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师1执业证号</label>
+                    <input type="text" name="lawyer1_license_no" class="form-control" value="{{ case.lawyer1_license_no or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师1微信</label>
+                    <input type="text" name="lawyer1_wechat" class="form-control" value="{{ case.lawyer1_wechat or '' }}">
+                </div>
+                <div class="col-md-4"></div>
+                <div class="col-md-4">
+                    <label class="form-label">承办律师2（可选）</label>
+                    <input type="text" name="lawyer2_name" class="form-control" value="{{ case.lawyer2_name or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师2电话</label>
+                    <input type="text" name="lawyer2_phone" class="form-control" value="{{ case.lawyer2_phone or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师2职务</label>
+                    <input type="text" name="lawyer2_title" class="form-control" value="{{ case.lawyer2_title or '律师' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师2执业证号</label>
+                    <input type="text" name="lawyer2_license_no" class="form-control" value="{{ case.lawyer2_license_no or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师2微信</label>
+                    <input type="text" name="lawyer2_wechat" class="form-control" value="{{ case.lawyer2_wechat or '' }}">
+                </div>
+            </div>
+
+            <h6 class="text-primary mt-4">收费信息</h6>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <label class="form-label">收费方式</label>
+                    <select name="fee_type" class="form-select" id="feeTypeSelect">
+                        <option value="固定收费" {{ 'selected' if case.fee_type == '固定收费' }}>固定收费</option>
+                        <option value="风险收费" {{ 'selected' if case.fee_type == '风险收费' }}>风险收费</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">律师费（小写）</label>
+                    <input type="text" name="fee_lower" class="form-control fee-lower" value="{{ case.fee_lower or '' }}" placeholder="如：50000">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">律师费（大写）</label>
+                    <input type="text" name="fee_upper" class="form-control fee-upper" value="{{ case.fee_upper or '' }}" placeholder="如：伍万">
+                    <div class="form-text small text-muted">输入小写后自动转换，模板自带“元”字</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">合同编号年份</label>
+                    <input type="text" name="contract_year" class="form-control" value="{{ case.contract_year or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">合同编号序号</label>
+                    <input type="text" name="contract_seq" class="form-control" value="{{ case.contract_seq or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">签约日期</label>
+                    <input type="text" name="sign_date" class="form-control" value="{{ case.sign_date or '' }}">
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">后期律师费说明（风险收费）</label>
+                    <textarea name="fee_notes" class="form-control" rows="2">{{ case.fee_notes or '' }}</textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> 保存信息
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+// 数字转中文大写（不含“元”“整”，因为模板自带）
+function numberToChinese(n) {
+    if (n === '' || n === null || n === undefined || isNaN(n)) return '';
+    let num = parseInt(String(n).replace(/[^\d]/g, ''), 10);
+    if (isNaN(num)) return '';
+    if (num === 0) return '零';
+
+    const digits = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+    const units = ['', '拾', '佰', '仟'];
+    const bigUnits = ['', '万', '亿', '万亿'];
+
+    const str = String(num);
+    const groups = [];
+    for (let i = str.length; i > 0; i -= 4) {
+        groups.push(parseInt(str.substring(Math.max(0, i - 4), i), 10));
+    }
+    groups.reverse();
+
+    let result = '';
+    let lastGroupWasZero = false;
+
+    for (let i = 0; i < groups.length; i++) {
+        const g = groups[i];
+        const groupIndex = groups.length - 1 - i;
+
+        if (g === 0) {
+            lastGroupWasZero = true;
+            continue;
+        }
+
+        if (lastGroupWasZero && result !== '') {
+            result += digits[0];
+        }
+
+        let groupStr = '';
+        const gStr = String(g).padStart(4, '0');
+        let zero = false;
+        for (let j = 0; j < 4; j++) {
+            const d = parseInt(gStr[j]);
+            const u = units[3 - j];
+            if (d === 0) {
+                if (!zero && groupStr !== '') zero = true;
+            } else {
+                if (zero) {
+                    groupStr += digits[0];
+                    zero = false;
+                }
+                groupStr += digits[d] + u;
+            }
+        }
+
+        result += groupStr + bigUnits[groupIndex];
+        lastGroupWasZero = false;
+    }
+
+    result = result.replace(/^壹拾/, '拾');
+    return result;
+}
+
+$(document).on('input', '.fee-lower', function() {
+    const val = $(this).val().replace(/[^\d]/g, '');
+    const upper = numberToChinese(val);
+    $(this).closest('.row').find('.fee-upper').val(upper);
+});
+</script>

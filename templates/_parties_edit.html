@@ -1,0 +1,22 @@
+<!-- 当事人编辑 -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-people"></i> 当事人信息</h5>
+        <div>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="addParty('plaintiff')">
+                <i class="bi bi-person-plus"></i> 添加原告
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-warning" onclick="addParty('defendant')">
+                <i class="bi bi-person-plus"></i> 添加被告
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <form id="parties-form" action="{{ url_for('save_case', case_id=case.id) }}" method="post">
+            <div id="partiesContainer" class="mb-3"></div>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> 保存当事人
+            </button>
+        </form>
+    </div>
+</div>

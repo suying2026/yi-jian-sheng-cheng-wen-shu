@@ -1,0 +1,508 @@
+{% extends "base.html" %}
+{% block title %}新建案件 — 一键生成文书{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-plus-circle"></i> 新建案件</h3>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">取消</a>
+</div>
+
+<form method="post" id="caseForm">
+    <!-- 当事人信息 -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-people"></i> 当事人信息</h5>
+            <div>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="addParty('plaintiff')">
+                    <i class="bi bi-person-plus"></i> 添加原告
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-warning" onclick="addParty('defendant')">
+                    <i class="bi bi-person-plus"></i> 添加被告
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div id="partiesContainer">
+                <!-- 由 JS 动态渲染 -->
+            </div>
+            <div class="alert alert-info small">
+                <i class="bi bi-info-circle"></i>
+                至少添加一位原告和一位被告。点击当事人类型可切换「自然人 / 公司/组织」。
+            </div>
+        </div>
+    </div>
+
+    <!-- 案件信息 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-info-circle"></i> 案件信息</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">案由 <span class="text-danger">*</span></label>
+                    <input type="text" name="cause_of_action" class="form-control" placeholder="如：买卖合同纠纷">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">我方代理方 <span class="text-danger">*</span></label>
+                    <select name="my_side" class="form-select" required>
+                        <option value="原告" selected>原告</option>
+                        <option value="被告">被告</option>
+                        <option value="双方">双方</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">标的额（元）</label>
+                    <input type="text" name="claim_amount" class="form-control" placeholder="如：500000">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">代理程序</label>
+                    <select name="procedure" class="form-select">
+                        <option value="">请选择</option>
+                        <option value="一审">一审</option>
+                        <option value="二审">二审</option>
+                        <option value="再审">再审</option>
+                        <option value="执行">执行</option>
+                        <option value="仲裁">仲裁</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">法院/仲裁委</label>
+                    <input type="text" name="court" class="form-control" placeholder="如：深圳市南山区人民法院">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">案号</label>
+                    <input type="text" name="case_number" class="form-control" placeholder="如：(2025)粤0305民初xxx号">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 律师信息 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-briefcase"></i> 律师/律所信息</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">律所名称</label>
+                    <input type="text" name="firm_name" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律所地址</label>
+                    <input type="text" name="firm_address" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律所电话</label>
+                    <input type="text" name="firm_phone" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">承办律师1 <span class="text-danger">*</span></label>
+                    <input type="text" name="lawyer1_name" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师1电话</label>
+                    <input type="text" name="lawyer1_phone" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师1职务</label>
+                    <input type="text" name="lawyer1_title" class="form-control" value="律师">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师1执业证号</label>
+                    <input type="text" name="lawyer1_license_no" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师1微信</label>
+                    <input type="text" name="lawyer1_wechat" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">承办律师2（可选）</label>
+                    <input type="text" name="lawyer2_name" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师2电话</label>
+                    <input type="text" name="lawyer2_phone" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师2职务</label>
+                    <input type="text" name="lawyer2_title" class="form-control" value="律师">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师2执业证号</label>
+                    <input type="text" name="lawyer2_license_no" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">律师2微信</label>
+                    <input type="text" name="lawyer2_wechat" class="form-control">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 收费信息 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-currency-yen"></i> 收费信息</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">收费方式</label>
+                    <select name="fee_type" class="form-select" id="feeTypeSelect">
+                        <option value="固定收费">固定收费</option>
+                        <option value="风险收费">风险收费</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">律师费（小写）</label>
+                    <input type="text" name="fee_lower" class="form-control fee-lower" placeholder="如：50000">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">律师费（大写）</label>
+                    <input type="text" name="fee_upper" class="form-control fee-upper" placeholder="如：伍万">
+                    <div class="form-text small text-muted">输入小写后自动转换，模板自带“元”字</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">合同编号年份</label>
+                    <input type="text" name="contract_year" class="form-control" placeholder="2025">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">合同编号序号</label>
+                    <input type="text" name="contract_seq" class="form-control" placeholder="001">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">签约日期</label>
+                    <input type="text" name="sign_date" class="form-control" placeholder="2025年7月16日">
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">后期律师费说明（风险收费时填写）</label>
+                    <textarea name="fee_notes" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 选择模板 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-files"></i> 选择模板</h5>
+        </div>
+        <div class="card-body">
+            {% if templates %}
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                {% for t in templates %}
+                <div class="col">
+                    <div class="form-check template-check">
+                        <input class="form-check-input" type="checkbox" name="template_ids" value="{{ t.id }}" id="tpl{{ t.id }}"
+                               data-fee-type="{% if '固定收费' in t.filename %}fixed{% elif '风险收费' in t.filename %}risk{% else %}other{% endif %}"
+                               data-mode="{{ t.mode }}"
+                               data-party-type="{{ t.party_type }}">
+                        <label class="form-check-label d-block p-3 border rounded" for="tpl{{ t.id }}">
+                            <i class="bi bi-file-earmark-word text-primary"></i>
+                            <strong>{{ t.filename }}</strong>
+                            {% if t.placeholder_count %}
+                            <br><small class="text-muted">{{ t.placeholder_count }} 个占位符</small>
+                            {% endif %}
+                            {% if t.mode == 'per_client' %}
+                            <br><small class="text-info">按委托人分份</small>
+                            {% endif %}
+                        </label>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i>
+                还没有上传模板！<a href="{{ url_for('list_templates') }}" class="alert-link">先去上传模板</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-5">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">取消</a>
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-save"></i> 创建案件
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+// ─── 当事人数据管理 ───────────────────────────────────────────────
+const parties = [];
+let partyIdCounter = 0;
+
+const PARTY_FIELDS = {
+    individual: [
+        { key: 'name', label: '姓名', type: 'text', required: true },
+        { key: 'gender', label: '性别', type: 'select', options: ['', '男', '女'] },
+        { key: 'id_number', label: '身份证号码', type: 'text' },
+        { key: 'dob', label: '出生日期', type: 'text', placeholder: '如：1990年1月1日' },
+        { key: 'ethnicity', label: '民族', type: 'text', placeholder: '如：汉族' },
+        { key: 'address', label: '住址', type: 'text' },
+        { key: 'phone', label: '联系电话', type: 'text' },
+        { key: 'zip_code', label: '邮编', type: 'text' },
+    ],
+    company: [
+        { key: 'company_name', label: '公司全称', type: 'text', required: true },
+        { key: 'credit_code', label: '统一社会信用代码', type: 'text' },
+        { key: 'legal_rep_name', label: '法定代表人姓名', type: 'text', required: true },
+        { key: 'legal_rep_id', label: '法定代表人身份证号', type: 'text' },
+        { key: 'legal_rep_title', label: '法定代表人职务', type: 'text', placeholder: '法定代表人' },
+        { key: 'registered_address', label: '注册地址', type: 'text' },
+        { key: 'office_address', label: '办公地址', type: 'text' },
+        { key: 'phone', label: '联系电话', type: 'text' },
+        { key: 'zip_code', label: '邮编', type: 'text' },
+    ]
+};
+
+function addParty(role) {
+    const id = ++partyIdCounter;
+    const roleLabel = role === 'plaintiff' ? '原告' : '被告';
+    const party = {
+        id: id,
+        role: role,
+        roleLabel: roleLabel,
+        type: 'individual',
+        data: {}
+    };
+    parties.push(party);
+    renderParties();
+}
+
+function removeParty(id) {
+    const idx = parties.findIndex(p => p.id === id);
+    if (idx >= 0) {
+        parties.splice(idx, 1);
+        // 重新编号
+        reindexParties();
+        renderParties();
+    }
+}
+
+function reindexParties() {
+    const roles = { plaintiff: 0, defendant: 0 };
+    for (const p of parties) {
+        roles[p.role]++;
+        p.index = roles[p.role];
+    }
+}
+
+function togglePartyType(id) {
+    const party = parties.find(p => p.id === id);
+    if (party) {
+        party.type = party.type === 'individual' ? 'company' : 'individual';
+        party.data = {};
+        renderParties();
+    }
+}
+
+// ─── 渲染 ─────────────────────────────────────────────────────────
+function renderParties() {
+    const container = document.getElementById('partiesContainer');
+    if (parties.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-person-plus display-6"></i>
+                <p class="mt-2">点击上方按钮添加原告或被告</p>
+            </div>`;
+        return;
+    }
+
+    let html = '';
+    const plaintiffs = parties.filter(p => p.role === 'plaintiff');
+    const defendants = parties.filter(p => p.role === 'defendant');
+
+    if (plaintiffs.length > 0) {
+        html += `<h6 class="text-danger mb-3"><i class="bi bi-person-fill"></i> 原告</h6>`;
+        html += plaintiffs.map(p => renderPartyCard(p)).join('');
+    }
+    if (defendants.length > 0) {
+        html += `<h6 class="text-warning mt-3 mb-3"><i class="bi bi-person-fill"></i> 被告</h6>`;
+        html += defendants.map(p => renderPartyCard(p)).join('');
+    }
+
+    container.innerHTML = html;
+}
+
+function renderPartyCard(party) {
+    const isIndividual = party.type === 'individual';
+    const fields = isIndividual ? PARTY_FIELDS.individual : PARTY_FIELDS.company;
+    const typeLabel = isIndividual ? '自然人' : '公司/组织';
+
+    let fieldsHtml = fields.map(f => {
+        const val = party.data[f.key] || '';
+        const required = f.required ? 'required' : '';
+        const placeholder = f.placeholder || '请输入' + f.label;
+        let input;
+        if (f.type === 'select') {
+            const opts = f.options.map(o =>
+                `<option value="${o}" ${val === o ? 'selected' : ''}>${o || '请选择'}</option>`
+            ).join('');
+            input = `<select class="form-select form-select-sm" data-party="${party.id}" data-field="${f.key}" ${required}>
+                ${opts}
+            </select>`;
+        } else {
+            input = `<input type="${f.type}" class="form-control form-control-sm" value="${val}"
+                placeholder="${placeholder}" data-party="${party.id}" data-field="${f.key}" ${required}>`;
+        }
+        return `<div class="col-md-4">
+            <label class="form-label small">${f.label}${f.required ? ' <span class="text-danger">*</span>' : ''}</label>
+            ${input}
+        </div>`;
+    }).join('');
+
+    return `<div class="card mb-3 border-${party.role === 'plaintiff' ? 'danger' : 'warning'} party-card">
+        <div class="card-header py-2 d-flex justify-content-between align-items-center bg-light">
+            <div>
+                <strong>${party.roleLabel}${party.index > 1 ? party.index : ''}</strong>
+                <span class="badge ${isIndividual ? 'bg-info' : 'bg-success'} ms-2">${typeLabel}</span>
+            </div>
+            <div>
+                <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick="togglePartyType(${party.id})">
+                    <i class="bi bi-arrow-repeat"></i> 切换为${isIndividual ? '公司' : '自然人'}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeParty(${party.id})">
+                    <i class="bi bi-x"></i> 移除
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row g-2">
+                ${fieldsHtml}
+            </div>
+        </div>
+    </div>`;
+}
+
+// ─── 表单交互 ─────────────────────────────────────────────────────
+$(document).on('change input', '[data-party]', function() {
+    const id = parseInt($(this).data('party'));
+    const field = $(this).data('field');
+    const val = $(this).val();
+    const party = parties.find(p => p.id === id);
+    if (party) {
+        party.data[field] = val;
+    }
+});
+
+// 提交时构建 parties_json
+$('#caseForm').on('submit', function(e) {
+    const partyData = parties.map(p => {
+        const isIndividual = p.type === 'individual';
+        const base = {
+            role: p.role === 'plaintiff' ? '原告' : '被告',
+            type: isIndividual ? '自然人' : '公司/组织',
+            index: p.index || 1,
+        };
+        // 公司时，name 字段兼容
+        if (!isIndividual && p.data.company_name) {
+            base.name = p.data.company_name;
+        }
+        // 合并所有数据
+        Object.assign(base, p.data);
+        return base;
+    });
+
+    $('<input>').attr({
+        type: 'hidden',
+        name: 'parties_json',
+        value: JSON.stringify(partyData)
+    }).appendTo(this);
+});
+
+// ─── 收费方式联动模板选择 ─────────────────────────────────────────
+function updateTemplateSelectionByFeeType() {
+    const feeType = $('#feeTypeSelect').val();
+    const $checkboxes = $('[data-fee-type]').not(':checked');
+    $checkboxes.each(function() {
+        const $cb = $(this);
+        const ft = $cb.data('fee-type');
+        if (feeType === '固定收费' && ft === 'fixed') {
+            $cb.prop('checked', true);
+        } else if (feeType === '风险收费' && ft === 'risk') {
+            $cb.prop('checked', true);
+        }
+    });
+}
+
+$('#feeTypeSelect').on('change', updateTemplateSelectionByFeeType);
+
+// 初始化：默认一位原告和一位被告
+addParty('plaintiff');
+addParty('defendant');
+updateTemplateSelectionByFeeType();
+
+// 数字转中文大写（不含“元”“整”，因为模板自带）
+function numberToChinese(n) {
+    if (n === '' || n === null || n === undefined || isNaN(n)) return '';
+    let num = parseInt(String(n).replace(/[^\d]/g, ''), 10);
+    if (isNaN(num)) return '';
+    if (num === 0) return '零';
+
+    const digits = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+    const units = ['', '拾', '佰', '仟'];
+    const bigUnits = ['', '万', '亿', '万亿'];
+
+    const str = String(num);
+    const groups = [];
+    for (let i = str.length; i > 0; i -= 4) {
+        groups.push(parseInt(str.substring(Math.max(0, i - 4), i), 10));
+    }
+    groups.reverse();
+
+    let result = '';
+    let lastGroupWasZero = false;
+
+    for (let i = 0; i < groups.length; i++) {
+        const g = groups[i];
+        const groupIndex = groups.length - 1 - i;
+
+        if (g === 0) {
+            lastGroupWasZero = true;
+            continue;
+        }
+
+        if (lastGroupWasZero && result !== '') {
+            result += digits[0];
+        }
+
+        let groupStr = '';
+        const gStr = String(g).padStart(4, '0');
+        let zero = false;
+        for (let j = 0; j < 4; j++) {
+            const d = parseInt(gStr[j]);
+            const u = units[3 - j];
+            if (d === 0) {
+                if (!zero && groupStr !== '') zero = true;
+            } else {
+                if (zero) {
+                    groupStr += digits[0];
+                    zero = false;
+                }
+                groupStr += digits[d] + u;
+            }
+        }
+
+        result += groupStr + bigUnits[groupIndex];
+        lastGroupWasZero = false;
+    }
+
+    result = result.replace(/^壹拾/, '拾');
+    return result;
+}
+
+$(document).on('input', '.fee-lower', function() {
+    const val = $(this).val().replace(/[^\d]/g, '');
+    const upper = numberToChinese(val);
+    $(this).closest('.row').find('.fee-upper').val(upper);
+});
+</script>
+{% endblock %}

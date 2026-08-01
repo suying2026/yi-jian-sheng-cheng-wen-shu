@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}模板管理 — 一键生成文书{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-files"></i> 文档模板管理</h3>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+        <i class="bi bi-cloud-upload"></i> 上传新模板
+    </button>
+</div>
+
+{% if templates %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for t in templates %}
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-file-earmark-word text-primary"></i>
+                    {{ t.filename }}
+                </h5>
+                <p class="card-text text-muted small">
+                    占位符：{{ t.placeholder_count or '未解析' }} 个<br>
+                    大小：{{ (t.size / 1024)|round(1) }} KB<br>
+                    上传时间：{{ t.created_at }}
+                </p>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('view_template', template_id=t.id) }}" class="btn btn-sm btn-outline-primary">
+                        查看详情
+                    </a>
+                    <form action="{{ url_for('delete_template_route', template_id=t.id) }}" method="post"
+                          onsubmit="return confirm('确定删除模板「{{ t.filename }}」？')" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i> 删除
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-file-earmark-word display-1 text-muted"></i>
+    <h4 class="mt-3 text-muted">还没有模板</h4>
+    <p class="text-muted">点击"上传新模板"上传你的 DOCX 委托材料模板</p>
+</div>
+{% endif %}
+
+<!-- 上传对话框 -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('upload_template') }}" method="post" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title">上传模板</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">选择 DOCX 文件</label>
+                        <input type="file" name="file" class="form-control" accept=".docx" required>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        模板中用 <code>{{ "{{变量名}}" }}</code> 标记填充位置。<br>
+                        <strong>命名规则：</strong><br>
+                        <code>{{ "{{原告名称}}" }}</code> — 原告名字（自然人或公司通用）<br>
+                        <code>{{ "{{被告法定代表人}}" }}</code> — 被告法定代表人（仅公司有效）<br>
+                        <code>{{ "{{原告身份证号}}" }}</code> — 原告身份证号（仅自然人有效）<br>
+                        <code>{{ "{{案由}}" }}</code> — 如"买卖合同纠纷"<br>
+                        <code>{{ "{{承办律师}}" }}</code> — 承办律师姓名
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">上传并解析</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

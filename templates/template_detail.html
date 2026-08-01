@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}{{ template.filename }} — 模板详情{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('list_templates') }}" class="btn btn-sm btn-outline-secondary me-2">
+            <i class="bi bi-arrow-left"></i> 返回
+        </a>
+        <h3 class="d-inline"><i class="bi bi-file-earmark-word text-primary"></i> {{ template.filename }}</h3>
+    </div>
+    <form action="{{ url_for('delete_template_route', template_id=template.id) }}" method="post"
+          onsubmit="return confirm('确定删除此模板？')" class="d-inline">
+        <button type="submit" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-trash"></i> 删除
+        </button>
+    </form>
+</div>
+
+<div class="row">
+    <!-- 占位符列表 -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">检测到的占位符（共 {{ placeholders|length }} 个）</h5>
+            </div>
+            <div class="card-body">
+                {% if categorized %}
+                    {% if categorized.plaintiff %}
+                    <h6 class="text-danger">原告相关</h6>
+                    <div class="mb-3">
+                        {% for p in categorized.plaintiff %}
+                        <span class="badge bg-danger me-1 mb-1">{% raw %}{{% endraw %}{{ p }}{% raw %}}{% endraw %}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if categorized.defendant %}
+                    <h6 class="text-warning">被告相关</h6>
+                    <div class="mb-3">
+                        {% for p in categorized.defendant %}
+                        <span class="badge bg-warning text-dark me-1 mb-1">{% raw %}{{% endraw %}{{ p }}{% raw %}}{% endraw %}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if categorized.third_party %}
+                    <h6 class="text-info">第三人相关</h6>
+                    <div class="mb-3">
+                        {% for p in categorized.third_party %}
+                        <span class="badge bg-info me-1 mb-1">{% raw %}{{% endraw %}{{ p }}{% raw %}}{% endraw %}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if categorized.general %}
+                    <h6 class="text-secondary">通用信息</h6>
+                    <div class="mb-3">
+                        {% for p in categorized.general %}
+                        <span class="badge bg-secondary me-1 mb-1">{% raw %}{{% endraw %}{{ p }}{% raw %}}{% endraw %}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-warning">
+                        未能解析占位符。请确认模板中包含 <code>{{ "{{变量名}}" }}</code> 格式的标记。
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 使用说明 -->
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">模板设置</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('update_template_settings_route', template_id=template.id) }}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">生成模式</label>
+                        <select name="mode" class="form-select">
+                            <option value="per_case" {{ 'selected' if template.mode == 'per_case' }}>整案一份</option>
+                            <option value="per_client" {{ 'selected' if template.mode == 'per_client' }}>每委托人一份</option>
+                        </select>
+                        <div class="form-text small">授权委托书、送达地址确认书用"每委托人一份"；委托合同用"整案一份"</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">适用当事人类型</label>
+                        <select name="party_type" class="form-select">
+                            <option value="all" {{ 'selected' if template.party_type == 'all' }}>全部</option>
+                            <option value="individual" {{ 'selected' if template.party_type == 'individual' }}>仅自然人</option>
+                            <option value="company" {{ 'selected' if template.party_type == 'company' }}>仅公司/组织</option>
+                        </select>
+                        <div class="form-text small">例如：送达地址确认书自然人版选"仅自然人"</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">保存设置</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">变量命名参考</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm small">
+                    <thead>
+                        <tr>
+                            <th>变量</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>原告名称</code></td><td>原告姓名/公司名</td></tr>
+                        <tr><td><code>原告身份证号</code></td><td>自然人</td></tr>
+                        <tr><td><code>被告名称</code></td><td>被告姓名/公司名</td></tr>
+                        <tr><td><code>被告统一社会信用代码</code></td><td>公司</td></tr>
+                        <tr><td><code>被告法定代表人</code></td><td>公司</td></tr>
+                        <tr><td><code>案由</code></td><td>如"买卖合同纠纷"</td></tr>
+                        <tr><td><code>标的额</code></td><td>金额数字</td></tr>
+                        <tr><td><code>承办律师</code></td><td>律师姓名</td></tr>
+                        <tr><td><code>律师费大写</code></td><td>中文大写</td></tr>
+                        <tr><td><code>签约日期</code></td><td>年月日</td></tr>
+                    </tbody>
+                </table>
+                <p class="text-muted small mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    完整变量列表见 <code>core/mapper.py</code> 中的映射表。
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
